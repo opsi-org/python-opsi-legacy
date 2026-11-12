@@ -16,17 +16,17 @@ from opsi.logging import get_logger
 from opsi_legacy.Types import forceBool, forceInt, forceIntList, forceList, forceUnicode, forceUnicodeList
 
 __all__ = (
-	"Subject",
-	"MessageSubject",
-	"ChoiceSubject",
-	"ProgressSubject",
-	"MessageObserver",
 	"ChoiceObserver",
-	"ProgressObserver",
-	"SubjectsObserver",
-	"MessageSubjectProxy",
+	"ChoiceSubject",
 	"ChoiceSubjectProxy",
+	"MessageObserver",
+	"MessageSubject",
+	"MessageSubjectProxy",
+	"ProgressObserver",
+	"ProgressSubject",
 	"ProgressSubjectProxy",
+	"Subject",
+	"SubjectsObserver",
 )
 
 logger = get_logger("opsi.general")
@@ -165,9 +165,9 @@ class ChoiceSubject(MessageSubject):
 			if (selectedIndex < 0) or (selectedIndex > len(self._choices) - 1) or selectedIndex in self._selectedIndexes:
 				continue
 			if self._multiValue:
-				self._selectedIndexes = [selectedIndex]
-			else:
 				self._selectedIndexes.append(selectedIndex)
+			else:
+				self._selectedIndexes = [selectedIndex]
 		self._notifySelectedIndexesChanged()
 
 	def getSelectedIndexes(self):
@@ -217,8 +217,7 @@ class ProgressSubject(MessageSubject):
 		self._endChangable = True
 		try:
 			self._end = forceInt(args["end"])
-			if self._end < 0:
-				self._end = 0
+			self._end = max(self._end, 0)
 		except KeyError:
 			pass
 
@@ -286,8 +285,7 @@ class ProgressSubject(MessageSubject):
 			return
 
 		self._end = forceInt(end)
-		if self._end < 0:
-			self._end = 0
+		self._end = max(self._end, 0)
 		self.setState(self._state)
 		self._notifyEndChanged()
 
