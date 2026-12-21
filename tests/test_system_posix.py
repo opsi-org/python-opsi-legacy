@@ -247,6 +247,20 @@ def testHardwareExtendedInventoryReturnsSafelyWithoutConfig(
 	assert {} == Posix.hardwareExtendedInventory({}, hardwareInfo)
 
 
+def testHardwareInventorySurvivesFailingDmidecode(hardwareConfigAndHardwareInfo):
+	config, _ = hardwareConfigAndHardwareInfo
+
+	def fakeExecute(cmd, *args, **kwargs):
+		if cmd == "dmidecode":
+			raise RuntimeError("Command 'dmidecode' failed (1)")
+		if cmd == "lshw -xml":
+			return ['<list><node class="system"/></list>']
+		return []
+
+	with mock.patch("opsi_legacy.System.Posix.execute", fakeExecute):
+		assert isinstance(Posix.hardwareInventory(config), dict)
+
+
 def testGetSambaServiceNameGettingDefaultIfNothingElseParsed():
 	with mock.patch("opsi_legacy.System.Posix.getServiceNames"):
 		assert "blabla" == Posix.getSambaServiceName(default="blabla", staticFallback=False)

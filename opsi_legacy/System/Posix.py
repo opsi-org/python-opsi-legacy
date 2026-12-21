@@ -3567,7 +3567,13 @@ def hardwareInventory(config, progressSubject=None):
 	option = None
 	optRegex = re.compile(r"(\s+)([^:]+):(.*)")
 	proc_env = get_subprocess_environment(add_path_sbin=True)
-	for line in execute("dmidecode", captureStderr=False, env=proc_env):
+	try:
+		dmidecode_lines = execute("dmidecode", captureStderr=False, env=proc_env)
+	except Exception as err:
+		# DMI tables are not accessible in containers (e.g. LXC)
+		logger.warning("Skipping dmidecode, DMI information not available: %s", err)
+		dmidecode_lines = []
+	for line in dmidecode_lines:
 		try:
 			if not line.strip():
 				continue
