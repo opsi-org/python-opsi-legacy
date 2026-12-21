@@ -1,4 +1,4 @@
-image: docker.uib.gmbh/opsi/dev/pybuilder:deb9
+image: docker.uib.gmbh/opsi/dev/opsi-builder:deb9
 
 stages:
   - test
@@ -38,21 +38,20 @@ lint-and-test:
     uv run pytest --tb=short -x -o junit_family=xunit2 --junitxml=testreport.xml --cov-append --cov-report term --cov-report xml -v tests
   coverage: '/TOTAL\s+\d+\s+\d+\s+(\d+)%/'
   artifacts:
-    name: 'python-opsi_legacy_test'
+    name: "python-opsi_legacy_test"
     paths:
       - coverage.xml
       - testreport.xml
     reports:
-        junit: testreport.xml
+      junit: testreport.xml
     expire_in: 14 days
-
 
 apidoc:
   stage: doc
   when: manual
   before_script:
-    - 'which ssh-agent || (apt update && apt -y install openssh-client)'
-    - 'which rsync || (apt update && apt -y install rsync)'
+    - "which ssh-agent || (apt update && apt -y install openssh-client)"
+    - "which rsync || (apt update && apt -y install rsync)"
     - mkdir -p ~/.ssh
     - eval $(ssh-agent -s)
     - ssh-add <(echo "$BLOG_PUBLISH_PRIVATE_KEY")
@@ -64,7 +63,6 @@ apidoc:
     - uv run opsi-dev-cli apidoc makehtml --output python-opsi-legacy
     - ssh -o StrictHostKeyChecking=no "root@docker1.ext.uib.gmbh" "mkdir -p /var/lib/docker/volumes/docs_nginx_data/_data/python-docs"
     - rsync -e "ssh -o StrictHostKeyChecking=no" --delete -azv python-opsi-legacy "root@docker1.ext.uib.gmbh:/var/lib/docker/volumes/docs_nginx_data/_data/python-docs/"
-
 
 uibpypi:
   stage: publish
